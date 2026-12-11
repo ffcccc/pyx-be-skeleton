@@ -1,7 +1,7 @@
 from typing import Annotated
 
-from fastapi import Depends, Header
-from fastapi.security import OAuth2PasswordBearer
+from fastapi import Depends, Header, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -13,7 +13,7 @@ from app.features.users.models import User
 from app.features.users.repository import UserRepository
 from app.features.users.service import UserService
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_user_repository(db: Annotated[Session, Depends(get_db)]) -> UserRepository:
@@ -37,22 +37,26 @@ def get_item_service(
 
 
 def get_current_user(
-    token: Annotated[str, Depends(oauth2_scheme)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
     users: Annotated[UserRepository, Depends(get_user_repository)],
 ) -> User:
+    if credentials is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     try:
-        user_id = decode_access_token(token)
-    except ValueError:
-        from fastapi import HTTPException
+        user_id = decode_access_token(credentials.credentials)
+    except ValueError as exc:
         raise HTTPException(
             status_code=401,
             detail="Could not validate credentials",
             headers={"WWW-Authenticate": "Bearer"},
-        )
+        ) from exc
 
     user = users.get_by_id(user_id)
     if user is None:
-        from fastapi import HTTPException
         raise HTTPException(
             status_code=401,
             detail="Could not validate credentials",

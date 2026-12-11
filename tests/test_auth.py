@@ -53,3 +53,17 @@ def test_duplicate_email_is_rejected(client):
     payload["username"] = "alice2"
     response = client.post("/api/v1/auth/register", json=payload)
     assert response.status_code == 409
+
+
+def test_swagger_uses_bearer_tokens_and_protected_endpoints_require_them(client):
+    schema = client.get("/openapi.json").json()
+    assert schema["components"]["securitySchemes"]["HTTPBearer"] == {
+        "type": "http",
+        "scheme": "bearer",
+    }
+    assert schema["paths"]["/api/v1/items"]["post"]["security"] == [{"HTTPBearer": []}]
+
+    for headers in ({}, {"Authorization": "Bearer invalid"}):
+        response = client.get("/api/v1/users/me", headers=headers)
+        assert response.status_code == 401
+        assert response.headers["www-authenticate"] == "Bearer"

@@ -8,6 +8,10 @@ class UserRepository:
     def __init__(self, db: Session):
         self.db = db
 
+    def create(self, user: User) -> User:
+        self.db.add(user)
+        return user
+
     def get_by_id(self, user_id: int) -> User | None:
         return self.db.scalar(select(User).where(User.id == user_id))
 
