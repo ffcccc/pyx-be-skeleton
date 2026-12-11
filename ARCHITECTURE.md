@@ -1,37 +1,76 @@
-# System Architecture
+# Architecture
 
-This project follows a Modular Layered Architecture. The goal is to separate concerns so that logic is easy to test, maintain, and scale.
+## Feature-oriented structure
 
-## The Layers
+All business capabilities live under `app/features/<feature>`.
 
-### 1. The API Layer (api/)
-The entry point for all HTTP communication.
-- **Responsibility**: Routing, HTTP status codes, and input validation via Pydantic.
-- **Restriction**: Should not contain business logic or direct database queries.
+A feature owns its:
+- HTTP router
+- Pydantic schemas
+- business/application service
+- SQLAlchemy model where appropriate
+- repository boundary
 
-### 2. The Service Layer (services/)
-The core logic of the application.
-- **Responsibility**: Business logic, data transformation, and orchestration.
-- **Rationale**: Isolating logic from the transport layer ensures reusability across different interfaces (e.g., CLI, background tasks).
+Cross-cutting concerns belong in `app/core`, while infrastructure adapters belong in `app/infrastructure`.
 
-### 3. The Data Layer (models/ & core/database.py)
-Data persistence and management.
-- **Responsibility**: Defining database entities and managing database sessions via SQLAlchemy.
+## Dependency rule
 
-### 4. The Schema Layer (schemas/)
-Data Transfer Objects (DTOs).
-- **Responsibility**: Defining data shapes for API requests and responses.
-- **Rationale**: Strict separation between Database Models and API Schemas prevents accidental exposure of sensitive internal data.
+```text
+router
+  -> service
+      -> repository
+          -> SQLAlchemy
+```
 
-## Dependency Injection
-The project utilizes FastAPI's dependency injection system to manage shared resources such as database sessions and authentication context. This architecture facilitates modularity and enhances testability.
+Routers translate HTTP concerns. Services implement business operations. Repositories perform persistence operations.
 
-## Security Architecture
-Authentication is implemented using OAuth2 with Password Flow and JWT tokens.
-1. The client provides credentials to the authentication endpoint.
-2. The server validates credentials and issues a signed JWT.
-3. The client includes the JWT in the Authorization header for protected requests.
-4. The security dependency validates the token signature and retrieves the user context.
+## Transactions
 
-## Migration Management
-Database schema changes are managed through Alembic. This ensures that the database state is version-controlled and reproducible across different environments.
+Repositories never call `commit()`.
+
+The application service owns the transaction for a use case:
+
+```text
+service
+  -> repository.create()
+  -> repository.create()
+  -> db.commit()
+```
+
+This allows multiple writes to share one atomic transaction.
+
+For larger systems, the same boundary can evolve into an explicit Unit of Work without changing routers.
+
+## Authorization
+
+Authentication is represented by `get_current_active_user`.
+
+Authorization is represented by ownership checks or explicit policy dependencies. The item feature demonstrates ownership isolation by always querying with both `item_id` and `owner_id`.
+
+## Adding a feature
+
+Create:
+
+```text
+app/features/orders/
+├── __init__.py
+├── models.py
+├── repository.py
+├── router.py
+├── schemas.py
+└── service.py
+```
+
+Then register its router in `app/api/router.py`.
+
+Avoid importing another feature's SQLAlchemy internals directly. Prefer a service/repository API when cross-feature collaboration is required.
+
+## Evolution path
+
+For larger applications:
+1. Add explicit command/query objects.
+2. Introduce a Unit of Work.
+3. Split repositories into read/write interfaces if necessary.
+4. Add domain events for cross-feature side effects.
+5. Add background jobs for asynchronous work.
+6. Move integration adapters under `app/infrastructure`.

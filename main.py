@@ -5,7 +5,9 @@ from api.auth import router as auth_router
 from api.health import router as health_router
 from api.items import router as items_router
 
-app=FastAPI(title="Be Skeleton Python", version="1.0.0")
+from core.config import settings
+
+app=FastAPI(title=settings.PROJECT_NAME, version="1.0.0")
 
 # CORS Configuration
 app.add_middleware(
