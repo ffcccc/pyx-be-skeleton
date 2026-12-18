@@ -41,7 +41,12 @@ def upgrade() -> None:
     )
     op.create_table(
         "role_permissions",
-        sa.Column("role_id", sa.Integer(), sa.ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True),
+        sa.Column(
+            "role_id",
+            sa.Integer(),
+            sa.ForeignKey("roles.id", ondelete="CASCADE"),
+            primary_key=True,
+        ),
         sa.Column(
             "permission_id",
             sa.Integer(),
@@ -70,8 +75,10 @@ def upgrade() -> None:
                 sa.text("SELECT id FROM permissions WHERE code = :code"), {"code": code}
             ).scalar_one()
             bind.execute(
-                sa.text("INSERT INTO role_permissions (role_id, permission_id) "
-                        "VALUES (:role_id, :permission_id)"),
+                sa.text(
+                    "INSERT INTO role_permissions (role_id, permission_id) "
+                    "VALUES (:role_id, :permission_id)"
+                ),
                 {"role_id": role_id, "permission_id": permission_id},
             )
 
@@ -106,14 +113,18 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     with op.batch_alter_table("users") as batch_op:
-        batch_op.add_column(sa.Column("role", sa.String(30), nullable=False, server_default="user"))
+        batch_op.add_column(
+            sa.Column("role", sa.String(30), nullable=False, server_default="user")
+        )
     bind = op.get_bind()
     bind.execute(sa.text("UPDATE users SET role = 'admin' WHERE is_platform_admin = true"))
     with op.batch_alter_table("users") as batch_op:
         batch_op.drop_column("is_platform_admin")
 
     with op.batch_alter_table("memberships") as batch_op:
-        batch_op.add_column(sa.Column("role", sa.String(30), nullable=False, server_default="member"))
+        batch_op.add_column(
+            sa.Column("role", sa.String(30), nullable=False, server_default="member")
+        )
     for name in ("owner", "admin", "member"):
         bind.execute(
             sa.text(

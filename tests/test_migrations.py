@@ -1,7 +1,7 @@
+from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, text
 
-from alembic import command
 from app.core.config import get_settings
 
 
@@ -61,9 +61,7 @@ def test_existing_users_and_items_are_backfilled_into_personal_organizations(
                 .one()
             )
             user = (
-                connection.execute(
-                    text("SELECT is_platform_admin FROM users WHERE id = 42")
-                )
+                connection.execute(text("SELECT is_platform_admin FROM users WHERE id = 42"))
                 .mappings()
                 .one()
             )

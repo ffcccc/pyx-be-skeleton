@@ -48,16 +48,20 @@ def _seed_authorization_catalog(session: Session) -> None:
         for code, description in descriptions.items()
     }
     all_permissions = list(permissions.values())
-    session.add_all([
-        *all_permissions,
-        Role(name="owner", description="Organization owner", permissions=all_permissions),
-        Role(name="admin", description="Organization administrator", permissions=all_permissions),
-        Role(
-            name="member",
-            description="Standard organization member",
-            permissions=[permissions["items.read"], permissions["items.create"]],
-        ),
-    ])
+    session.add_all(
+        [
+            *all_permissions,
+            Role(name="owner", description="Organization owner", permissions=all_permissions),
+            Role(
+                name="admin", description="Organization administrator", permissions=all_permissions
+            ),
+            Role(
+                name="member",
+                description="Standard organization member",
+                permissions=[permissions["items.read"], permissions["items.create"]],
+            ),
+        ]
+    )
     session.commit()
 
 

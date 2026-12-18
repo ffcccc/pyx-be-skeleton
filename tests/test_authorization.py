@@ -49,11 +49,12 @@ def test_membership_roles_resolve_permissions_per_organization(db):
     member_membership = repository.get_membership(user.id, member_org.id)
 
     assert {p.code for p in owner_membership.role.permissions} == {
-        "items.read", "items.create", "items.delete", "organization.manage"
+        "items.read",
+        "items.create",
+        "items.delete",
+        "organization.manage",
     }
-    assert {p.code for p in member_membership.role.permissions} == {
-        "items.read", "items.create"
-    }
+    assert {p.code for p in member_membership.role.permissions} == {"items.read", "items.create"}
 
 
 def test_member_cannot_delete_items_even_when_other_org_role_is_owner(db):
