@@ -38,21 +38,27 @@ def test_user_can_select_only_organizations_they_belong_to(client):
         headers={"Authorization": f"Bearer {bob}"},
     ).json()
 
-    assert client.get(
-        "/api/v1/items",
-        headers={
-            "Authorization": f"Bearer {alice}",
-            "X-Organization-ID": str(bob_orgs[0]["id"]),
-        },
-    ).status_code == 404
+    assert (
+        client.get(
+            "/api/v1/items",
+            headers={
+                "Authorization": f"Bearer {alice}",
+                "X-Organization-ID": str(bob_orgs[0]["id"]),
+            },
+        ).status_code
+        == 404
+    )
 
-    assert client.get(
-        "/api/v1/items",
-        headers={
-            "Authorization": f"Bearer {alice}",
-            "X-Organization-ID": str(alice_orgs[0]["id"]),
-        },
-    ).status_code == 200
+    assert (
+        client.get(
+            "/api/v1/items",
+            headers={
+                "Authorization": f"Bearer {alice}",
+                "X-Organization-ID": str(alice_orgs[0]["id"]),
+            },
+        ).status_code
+        == 200
+    )
 
 
 def test_multiple_organizations_require_explicit_selection(client):

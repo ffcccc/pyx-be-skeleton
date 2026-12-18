@@ -97,11 +97,7 @@ def get_tenant_context(
     else:
         membership = organizations.get_membership(current_user.id, x_organization_id)
 
-    if (
-        membership is None
-        or membership.status != "active"
-        or not membership.organization.is_active
-    ):
+    if membership is None or membership.status != "active" or not membership.organization.is_active:
         raise ResourceNotFound("Organization not found")
 
     return TenantContext(
