@@ -36,18 +36,28 @@ def test_existing_users_and_items_are_backfilled_into_personal_organizations(
         command.upgrade(config, "head")
 
         with engine.connect() as connection:
-            organization = connection.execute(
-                text("SELECT id, slug FROM organizations WHERE slug = 'user-42-workspace'")
-            ).mappings().one()
-            membership = connection.execute(
-                text(
-                    "SELECT user_id, organization_id, role, status "
-                    "FROM memberships WHERE user_id = 42"
+            organization = (
+                connection.execute(
+                    text("SELECT id, slug FROM organizations WHERE slug = 'user-42-workspace'")
                 )
-            ).mappings().one()
-            item = connection.execute(
-                text("SELECT organization_id FROM items WHERE id = 100")
-            ).mappings().one()
+                .mappings()
+                .one()
+            )
+            membership = (
+                connection.execute(
+                    text(
+                        "SELECT user_id, organization_id, role, status "
+                        "FROM memberships WHERE user_id = 42"
+                    )
+                )
+                .mappings()
+                .one()
+            )
+            item = (
+                connection.execute(text("SELECT organization_id FROM items WHERE id = 100"))
+                .mappings()
+                .one()
+            )
 
         assert organization["id"] == membership["organization_id"]
         assert organization["slug"] == "user-42-workspace"
