@@ -1,7 +1,12 @@
+import pytest
+from dataclasses import FrozenInstanceError
 from sqlalchemy import select
 
+from app.core.authorization import require_permission
+from app.core.exceptions import ForbiddenError
 from app.core.tenant import TenantContext
 from app.features.organizations.models import Membership, Organization, Role
+from app.features.organizations.repository import OrganizationRepository
 from app.features.users.models import User
 
 
@@ -38,8 +43,6 @@ def test_membership_roles_resolve_permissions_per_organization(db):
     owner_org = _organization(db, user, "owner")
     member_org = _organization(db, user, "member")
 
-    from app.features.organizations.repository import OrganizationRepository
-
     repository = OrganizationRepository(db)
     owner_membership = repository.get_membership(user.id, owner_org.id)
     member_membership = repository.get_membership(user.id, member_org.id)
@@ -53,10 +56,6 @@ def test_membership_roles_resolve_permissions_per_organization(db):
 
 
 def test_member_cannot_delete_items_even_when_other_org_role_is_owner(db):
-    from app.core.authorization import require_permission
-    from app.core.exceptions import ForbiddenError
-    import pytest
-
     context = TenantContext(
         organization_id=22,
         user_id=7,
@@ -68,9 +67,6 @@ def test_member_cannot_delete_items_even_when_other_org_role_is_owner(db):
 
 
 def test_tenant_context_is_immutable_and_permission_scoped():
-    import pytest
-    from dataclasses import FrozenInstanceError
-
     context = TenantContext(
         organization_id=1,
         user_id=2,

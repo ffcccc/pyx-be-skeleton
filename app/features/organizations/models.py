@@ -3,11 +3,11 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
+    Column,
     DateTime,
     ForeignKey,
     String,
     Table,
-    Column,
     UniqueConstraint,
     func,
     true,
