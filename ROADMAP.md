@@ -37,6 +37,8 @@ P1 is intentionally a separate workstream. Once P0 is reviewed and merged, updat
 
 ## Delivery status
 
+P0 implementation is underway. The first vertical slice (database configuration, organization bootstrap, membership-based tenant resolution, tenant-scoped items and an upgrade migration) is committed on the P0 branch. Remaining P0 work includes normalized role/permission policies, integration identity, PostgreSQL/SQLite CI validation, and broader migration/security coverage.
+
 - [x] Create P0 implementation branch.
 - [x] Create P1 implementation branch.
 - [ ] Complete P0 and merge it to `main`.
@@ -53,13 +55,13 @@ P1 is intentionally a separate workstream. Once P0 is reviewed and merged, updat
 
 ### P0.1 — Database portability and application lifecycle
 
-- [ ] Keep synchronous SQLAlchemy 2.x initially; do not combine tenancy work with an unnecessary async ORM migration.
-- [ ] Add and document the PostgreSQL driver (psycopg 3) and supported URL format.
-- [ ] Centralize engine/session construction so settings can be injected and tests can create isolated engines.
-- [ ] Preserve SQLite support, including correct SQLite connection options and in-memory test behavior.
-- [ ] Ensure Alembic uses the same configured database URL and imports all ORM models into metadata.
+- [x] Keep synchronous SQLAlchemy 2.x initially; do not combine tenancy work with an unnecessary async ORM migration.
+- [x] Add and document the PostgreSQL driver (psycopg 3) and supported URL format.
+- [x] Centralize engine/session construction so settings can be injected and tests can create isolated engines.
+- [x] Preserve SQLite support, including correct SQLite connection options and in-memory test behavior.
+- [x] Ensure Alembic uses the same configured database URL and imports all ORM models into metadata.
 - [ ] Verify migrations against both SQLite and PostgreSQL.
-- [ ] Make production configuration explicitly validate the selected database and fail clearly for unsupported or accidental configurations.
+- [x] Make production configuration explicitly validate the selected database and fail clearly for unsupported or accidental configurations.
 
 **Acceptance criteria**
 - The same application test suite passes against SQLite.
@@ -69,12 +71,12 @@ P1 is intentionally a separate workstream. Once P0 is reviewed and merged, updat
 
 ### P0.2 — Organization and membership domain
 
-- [ ] Add `Organization` with stable ID, name, slug, active state and timestamps.
-- [ ] Add `Membership` linking users to organizations, with active/invited/suspended state and role assignment.
-- [ ] Support users belonging to multiple organizations.
-- [ ] Define the initial organization bootstrap flow for registration/first use.
-- [ ] Add organization and membership repositories, services, schemas and REST endpoints.
-- [ ] Prevent duplicate memberships and duplicate organization slugs with database constraints.
+- [x] Add `Organization` with stable ID, name, slug, active state and timestamps.
+- [x] Add `Membership` linking users to organizations, with active/invited/suspended state and role assignment.
+- [x] Support users belonging to multiple organizations.
+- [x] Define the initial organization bootstrap flow for registration/first use.
+- [x] Add organization and membership repositories, services, schemas and REST endpoints.
+- [x] Prevent duplicate memberships and duplicate organization slugs with database constraints.
 - [ ] Define deletion/deactivation behavior without accidentally deleting a user's other organization memberships or data.
 
 **Acceptance criteria**
@@ -87,8 +89,8 @@ P1 is intentionally a separate workstream. Once P0 is reviewed and merged, updat
 - [ ] Replace the global `User.role` authorization assumption with organization-scoped membership roles.
 - [ ] Add role and permission models (or an equivalently explicit, normalized policy representation).
 - [ ] Seed a small, documented default permission catalog and initial roles.
-- [ ] Introduce an immutable request/application `TenantContext` containing organization ID, authenticated user ID and resolved permissions.
-- [ ] Resolve the active organization from a trusted source (for example, a validated organization claim or explicit organization selection checked against membership); never trust an arbitrary organization ID from a body or MCP tool argument.
+- [x] Introduce an immutable request/application `TenantContext` containing organization ID, authenticated user ID and resolved permissions.
+- [x] Resolve the active organization from a trusted source (for example, a validated organization claim or explicit organization selection checked against membership); never trust an arbitrary organization ID from a body or MCP tool argument.
 - [ ] Centralize authorization checks in application-level policies/services.
 - [ ] Keep authentication (who is calling) separate from authorization (what they may do).
 
@@ -99,10 +101,10 @@ P1 is intentionally a separate workstream. Once P0 is reviewed and merged, updat
 
 ### P0.4 — Tenant-scope existing features
 
-- [ ] Add `organization_id` to tenant-owned resources, starting with `Item`.
-- [ ] Update repository contracts so tenant-owned reads, updates and deletes always include organization scope.
-- [ ] Ensure list endpoints cannot leak records across organizations.
-- [ ] Decide and document the migration/backfill strategy for existing users and items.
+- [x] Add `organization_id` to tenant-owned resources, starting with `Item`.
+- [x] Update repository contracts so tenant-owned reads, updates and deletes always include organization scope.
+- [x] Ensure list endpoints cannot leak records across organizations.
+- [x] Decide and document the migration/backfill strategy for existing users and items.
 - [ ] Keep user ownership checks where relevant, but do not use user ownership as a substitute for tenant isolation.
 - [ ] Add cross-tenant foreign-key and uniqueness constraints where practical and portable.
 
@@ -129,10 +131,10 @@ P1 is intentionally a separate workstream. Once P0 is reviewed and merged, updat
 
 - [ ] Add tests for multi-organization membership, tenant resolution, role/permission isolation and cross-tenant item access.
 - [ ] Add tests for integration ownership, permission grants and credential revocation.
-- [ ] Keep the existing SQLite test fixture and make it independent of the application's global engine.
+- [x] Keep the existing SQLite test fixture and make it independent of the application's global engine.
 - [ ] Add PostgreSQL integration coverage for migrations and tenant constraints.
-- [ ] Add upgrade/backfill migration(s) for existing schema/data; do not tell users to stamp an old database or discard it as the normal upgrade path.
-- [ ] Update README, ARCHITECTURE and environment examples with SQLite and PostgreSQL setup.
+- [x] Add upgrade/backfill migration(s) for existing schema/data; do not tell users to stamp an old database or discard it as the normal upgrade path.
+- [x] Update README, ARCHITECTURE and environment examples with SQLite and PostgreSQL setup.
 - [ ] Ensure CI runs formatting, lint, tests and migration checks.
 
 **P0 exit criteria**
