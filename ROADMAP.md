@@ -37,6 +37,8 @@ P1 is intentionally a separate workstream. Once P0 is reviewed and merged, updat
 
 ## Delivery status
 
+P0 is in progress. The first vertical slice is committed: database configuration for SQLite/PostgreSQL, organization and membership bootstrap, verified tenant selection, tenant-scoped items, a data backfill migration, documentation and CI jobs. Normalized permission policies and integration identity are not implemented yet. The latest CI run is being used to validate lint, formatting, migration and tests on both database engines.
+
 P0 implementation is underway. The first vertical slice (database configuration, organization bootstrap, membership-based tenant resolution, tenant-scoped items and an upgrade migration) is committed on the P0 branch. Remaining P0 work includes normalized role/permission policies, integration identity, PostgreSQL/SQLite CI validation, and broader migration/security coverage.
 
 - [x] Create P0 implementation branch.

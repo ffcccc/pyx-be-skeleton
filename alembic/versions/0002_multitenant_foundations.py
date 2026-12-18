@@ -4,6 +4,7 @@ Revision ID: 0002_multitenant_foundations
 Revises: 0001_initial
 """
 import sqlalchemy as sa
+
 from alembic import op
 
 revision = "0002_multitenant_foundations"
@@ -19,7 +20,12 @@ def upgrade() -> None:
         sa.Column("name", sa.String(length=100), nullable=False),
         sa.Column("slug", sa.String(length=120), nullable=False),
         sa.Column("is_active", sa.Boolean(), server_default=sa.true(), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.func.now(),
+            nullable=False,
+        ),
     )
     op.create_index("ix_organizations_slug", "organizations", ["slug"], unique=True)
 
@@ -30,7 +36,12 @@ def upgrade() -> None:
         sa.Column("organization_id", sa.Integer(), nullable=False),
         sa.Column("role", sa.String(length=30), server_default="owner", nullable=False),
         sa.Column("status", sa.String(length=20), server_default="active", nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.func.now(),
+            nullable=False,
+        ),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(["organization_id"], ["organizations.id"], ondelete="CASCADE"),
         sa.UniqueConstraint("user_id", "organization_id", name="uq_memberships_user_organization"),
