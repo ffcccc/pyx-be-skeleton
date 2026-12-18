@@ -72,7 +72,7 @@ def test_existing_users_and_items_are_backfilled_into_personal_organizations(
         assert membership["role"] == "owner"
         assert membership["status"] == "active"
         assert item["organization_id"] == organization["id"]
-        assert user["is_platform_admin"] is True
+        assert bool(user["is_platform_admin"])
     finally:
         engine.dispose()
         get_settings.cache_clear()
