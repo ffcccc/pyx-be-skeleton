@@ -15,6 +15,7 @@ class ItemResponse(BaseModel):
 
     id: int
     owner_id: int
+    organization_id: int
     name: str
     description: str | None
     price_cents: int

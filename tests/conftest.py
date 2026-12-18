@@ -1,3 +1,4 @@
+import os
 from collections.abc import Generator
 
 import pytest
@@ -14,14 +15,18 @@ import app.models  # noqa: F401
 
 @pytest.fixture
 def db() -> Generator[Session, None, None]:
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
+    database_url = os.getenv("TEST_DATABASE_URL", "sqlite://")
+    engine_options = {"pool_pre_ping": True}
+
+    if database_url.startswith("sqlite"):
+        engine_options["connect_args"] = {"check_same_thread": False}
+        if database_url in {"sqlite://", "sqlite:///:memory:"}:
+            engine_options["poolclass"] = StaticPool
+
+    engine = create_engine(database_url, **engine_options)
     Base.metadata.create_all(engine)
-    SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
-    session = SessionLocal()
+    session_factory = sessionmaker(bind=engine, expire_on_commit=False)
+    session = session_factory()
     try:
         yield session
     finally:

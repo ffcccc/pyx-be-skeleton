@@ -5,8 +5,11 @@ on:
   pull_request:
 
 jobs:
-  test:
+  sqlite:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:///./ci.db
+      TEST_DATABASE_URL: sqlite://
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -15,4 +18,35 @@ jobs:
       - run: uv sync --dev
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      - run: uv run alembic upgrade head
+      - run: uv run pytest
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pyx_be
+          POSTGRES_PASSWORD: pyx_be
+          POSTGRES_DB: pyx_be_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pyx_be -d pyx_be_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql+psycopg://pyx_be:pyx_be@localhost:5432/pyx_be_test
+      TEST_DATABASE_URL: postgresql+psycopg://pyx_be:pyx_be@localhost:5432/pyx_be_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: latest
+      - run: uv sync --dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run alembic upgrade head
       - run: uv run pytest
