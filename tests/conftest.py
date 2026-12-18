@@ -3,7 +3,7 @@ from collections.abc import Generator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -37,6 +37,10 @@ def db() -> Generator[Session, None, None]:
 
 
 def _seed_authorization_catalog(session: Session) -> None:
+    # PostgreSQL CI runs Alembic before pytest against the same database.
+    if session.scalar(select(Role.id).limit(1)) is not None:
+        return
+
     descriptions = {
         "items.read": "Read items in the active organization",
         "items.create": "Create items in the active organization",
