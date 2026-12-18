@@ -113,9 +113,7 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     with op.batch_alter_table("users") as batch_op:
-        batch_op.add_column(
-            sa.Column("role", sa.String(30), nullable=False, server_default="user")
-        )
+        batch_op.add_column(sa.Column("role", sa.String(30), nullable=False, server_default="user"))
     bind = op.get_bind()
     bind.execute(sa.text("UPDATE users SET role = 'admin' WHERE is_platform_admin = true"))
     with op.batch_alter_table("users") as batch_op:
