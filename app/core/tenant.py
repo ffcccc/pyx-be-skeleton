@@ -5,4 +5,5 @@ from dataclasses import dataclass
 class TenantContext:
     organization_id: int
     user_id: int
-    membership_role: str
+    role: str
+    permissions: frozenset[str]

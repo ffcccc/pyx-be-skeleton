@@ -39,24 +39,34 @@ uv run uvicorn app.main:app --reload
 
 For production, configure a strong secret, HTTPS, backups, monitoring and managed PostgreSQL. SQLite in production is disabled by default; an operator can deliberately enable a lightweight/single-node deployment with `ALLOW_SQLITE_IN_PRODUCTION=true`.
 
-## Multi-tenancy
+## Multi-tenancy and authorization
 
 A user can belong to multiple organizations. Registration creates an initial personal workspace. Tenant-scoped endpoints resolve the active organization from the authenticated user's membership.
 
-Pass `X-Organization-ID` when selecting an organization. If the user has exactly one active organization, it is selected automatically. If they have multiple memberships, the header is required. The header is only a selector: membership is always verified server-side.
+Pass `X-Organization-ID` when selecting an organization. If the user has exactly one active organization, it is selected automatically. If the user has multiple memberships, the header is required. The header is only a selector: membership and active status are always verified server-side.
 
-Items are scoped by both owner and organization. A record from another organization is not visible even when its numeric ID is known.
+Authorization is organization-scoped. Memberships reference normalized roles; roles grant permissions through `roles`, `permissions` and `role_permissions`. The seeded roles are:
+
+| Role | Permissions |
+|---|---|
+| owner | items.read, items.create, items.delete, organization.manage |
+| admin | items.read, items.create, items.delete, organization.manage |
+| member | items.read, items.create |
+
+Application services enforce permissions independently of REST routing. A role in one organization never contributes permissions to another organization. The former global user role is removed; its legacy `admin` value is preserved only as `is_platform_admin`, which does not grant tenant permissions.
+
+Items remain scoped by organization and owner. A record from another organization is not visible even when its numeric ID is known.
 
 ## Architecture
 
 ```text
 app/
 ├── api/                         # HTTP composition and dependencies
-├── core/                        # Configuration, database, security, tenant context
+├── core/                        # Configuration, database, security, tenant context, policies
 ├── features/
 │   ├── auth/
 │   ├── users/
-│   ├── organizations/            # Organizations and memberships
+│   ├── organizations/            # Organizations, memberships, roles and permissions
 │   └── items/                    # Tenant-scoped resources
 └── models/                       # Shared SQLAlchemy metadata
 ```
@@ -81,7 +91,7 @@ uv run alembic revision --autogenerate -m "describe change"
 uv run alembic upgrade head
 ```
 
-The multi-tenant migration backfills a personal organization and membership for every existing user, then assigns their existing items to that organization. Back up existing data before applying migrations in production.
+The multi-tenant migration backfills a personal organization and membership for every existing user, then assigns existing items to that organization. The roles/permissions migration converts membership role strings to normalized role references and preserves legacy global admins as platform-admin markers. Back up existing data before applying migrations in production.
 
 ## Docker
 

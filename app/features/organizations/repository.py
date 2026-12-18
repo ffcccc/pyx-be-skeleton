@@ -1,7 +1,7 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.features.organizations.models import Membership, Organization
+from app.features.organizations.models import Membership, Organization, Role
 
 
 class OrganizationRepository:
@@ -15,6 +15,9 @@ class OrganizationRepository:
     def add_membership(self, membership: Membership) -> Membership:
         self.db.add(membership)
         return membership
+
+    def get_role_by_name(self, name: str) -> Role | None:
+        return self.db.scalar(select(Role).where(Role.name == name))
 
     def list_for_user(self, user_id: int) -> list[Organization]:
         statement = (
@@ -32,7 +35,10 @@ class OrganizationRepository:
     def list_memberships_for_user(self, user_id: int) -> list[Membership]:
         statement = (
             select(Membership)
-            .options(joinedload(Membership.organization))
+            .options(
+                joinedload(Membership.organization),
+                joinedload(Membership.role).selectinload(Role.permissions),
+            )
             .where(Membership.user_id == user_id, Membership.status == "active")
             .order_by(Membership.organization_id)
         )
@@ -41,7 +47,10 @@ class OrganizationRepository:
     def get_membership(self, user_id: int, organization_id: int) -> Membership | None:
         statement = (
             select(Membership)
-            .options(joinedload(Membership.organization))
+            .options(
+                joinedload(Membership.organization),
+                joinedload(Membership.role).selectinload(Role.permissions),
+            )
             .where(
                 Membership.user_id == user_id,
                 Membership.organization_id == organization_id,

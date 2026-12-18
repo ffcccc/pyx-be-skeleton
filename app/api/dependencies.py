@@ -5,7 +5,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.exceptions import ForbiddenError, InactiveUser, ResourceNotFound
+from app.core.exceptions import InactiveUser, ResourceNotFound
 from app.core.security import decode_access_token
 from app.core.tenant import TenantContext
 from app.features.items.repository import ItemRepository
@@ -103,16 +103,9 @@ def get_tenant_context(
     return TenantContext(
         organization_id=membership.organization_id,
         user_id=current_user.id,
-        membership_role=membership.role,
+        role=membership.role.name,
+        permissions=frozenset(permission.code for permission in membership.role.permissions),
     )
-
-
-def require_admin(
-    current_user: Annotated[User, Depends(get_current_active_user)],
-) -> User:
-    if current_user.role != "admin":
-        raise ForbiddenError("Admin privileges are required")
-    return current_user
 
 
 def get_request_id(
