@@ -37,9 +37,7 @@ P1 is intentionally a separate workstream. Once P0 is reviewed and merged, updat
 
 ## Delivery status
 
-P0 is in progress. The first vertical slice is committed: database configuration for SQLite/PostgreSQL, organization and membership bootstrap, verified tenant selection, tenant-scoped items, a data backfill migration, documentation and CI jobs. Normalized permission policies and integration identity are not implemented yet. The latest CI run is being used to validate lint, formatting, migration and tests on both database engines.
-
-P0 implementation is underway. The first vertical slice (database configuration, organization bootstrap, membership-based tenant resolution, tenant-scoped items and an upgrade migration) is committed on the P0 branch. Remaining P0 work includes normalized role/permission policies, integration identity, PostgreSQL/SQLite CI validation, and broader migration/security coverage.
+P0 is in progress. The first vertical slice is committed: SQLite/PostgreSQL configuration, organization and membership bootstrap, verified tenant selection, tenant-scoped items, a backfill migration, migration regression coverage, documentation and dual-database CI. Normalized role/permission policies and integration identity remain outstanding.
 
 - [x] Create P0 implementation branch.
 - [x] Create P1 implementation branch.
@@ -62,7 +60,7 @@ P0 implementation is underway. The first vertical slice (database configuration,
 - [x] Centralize engine/session construction so settings can be injected and tests can create isolated engines.
 - [x] Preserve SQLite support, including correct SQLite connection options and in-memory test behavior.
 - [x] Ensure Alembic uses the same configured database URL and imports all ORM models into metadata.
-- [ ] Verify migrations against both SQLite and PostgreSQL.
+- [x] Verify migrations against both SQLite and PostgreSQL.
 - [x] Make production configuration explicitly validate the selected database and fail clearly for unsupported or accidental configurations.
 
 **Acceptance criteria**
@@ -134,10 +132,10 @@ P0 implementation is underway. The first vertical slice (database configuration,
 - [ ] Add tests for multi-organization membership, tenant resolution, role/permission isolation and cross-tenant item access.
 - [ ] Add tests for integration ownership, permission grants and credential revocation.
 - [x] Keep the existing SQLite test fixture and make it independent of the application's global engine.
-- [ ] Add PostgreSQL integration coverage for migrations and tenant constraints.
+- [x] Add PostgreSQL integration coverage for migrations and tenant constraints.
 - [x] Add upgrade/backfill migration(s) for existing schema/data; do not tell users to stamp an old database or discard it as the normal upgrade path.
 - [x] Update README, ARCHITECTURE and environment examples with SQLite and PostgreSQL setup.
-- [ ] Ensure CI runs formatting, lint, tests and migration checks.
+- [x] Ensure CI runs formatting, lint, tests and migration checks.
 
 **P0 exit criteria**
 - All P0 acceptance criteria are met.
